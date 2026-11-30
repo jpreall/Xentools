@@ -255,6 +255,7 @@ over exposing every transcript metadata column. For richer per-transcript
 metadata such as cell assignment or distance to nucleus, loading
 ``transcripts.parquet`` may still be preferable when the file is small enough.
 
-The object is optimized for single-process interactive use. Each query opens
-its own zarr zip store, but the in-object cache is not designed as a
-thread-safe shared cache for parallel workers.
+The query cache is designed for single-process interactive use. Keep
+``query()`` calls serial when sharing a ``LazyTranscripts`` object across
+threads. For concurrent tile processing during plotting, see
+:ref:`Transcript Splats <transcript-splats>`.

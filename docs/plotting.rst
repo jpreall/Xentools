@@ -74,6 +74,8 @@ The lower-level plotting functions below remain useful when you want manual
 control over every layer. See :doc:`rendering` for a fuller guide to the
 compositor interface and layer option schemas.
 
+.. _transcript-splats:
+
 Transcript Splats
 -----------------
 
@@ -106,6 +108,18 @@ For zarr-backed lazy transcripts, ``plot_splat`` uses a direct zarr-to-raster
 path so it does not need to build an intermediate transcript DataFrame. This is
 especially useful for Atera-scale datasets and ROI-focused plotting.
 
+Tile processing is serial by default (``workers=1``). For large regions or
+whole-slide splats, try ``workers=4``:
+
+.. code-block:: python
+
+   ax = xdata.plot_splat(["EPCAM", "COL1A1", "PTPRC"], workers=4)
+
+Threading applies to the lazy Zarr rasterization path. If your dataset also has
+a Parquet transcript file, you can select the lazy path by loading it with
+``XenData(..., transcript_source="zarr")``. Processing several tiles at once
+can increase peak memory, and the speedup depends on the dataset and storage.
+
 By default, ``plot_splat`` uses ``pixel_size_um="auto"`` and targets roughly
 1 million raster pixels. This keeps large-region notebook plotting responsive.
 To control output size directly, set ``target_pixels``:
@@ -136,11 +150,10 @@ warning. Experienced users can suppress these messages globally:
 
    xentools.settings.verbosity = 0
 
-Large gene signatures can still be expensive because each additional gene adds
-more zarr slices to read. To keep interactive plotting responsive, splats clip
-each gene-set channel to the first 50 genes by default and issue a warning when
-this happens. If you intentionally want every gene in a large signature, opt in
-explicitly:
+Large gene signatures can still take longer to rasterize. To keep interactive
+plotting responsive, splats clip each gene-set channel to the first 50 genes by
+default and issue a warning when this happens. If you intentionally want every
+gene in a large signature, opt in explicitly:
 
 .. code-block:: python
 
